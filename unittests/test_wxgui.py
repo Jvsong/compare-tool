@@ -37,7 +37,7 @@ class TestMainWindow:
         testee.MainWindow(master)
         assert capsys.readouterr().out == (
                 "called app.__init__ with args ()\n"
-                "called frame.__init__ with args"
+                "called MainWindow.__init__ with args"
                 f" (None, {testee.wx.ID_ANY}, 'xxx') {{'size': (1080, 600), 'style':"
                 f" {testee.wx.DEFAULT_FRAME_STYLE | testee.wx.NO_FULL_REPAINT_ON_RESIZE}}}\n"
                 "called MainWindow.setup_menu\n")
@@ -54,8 +54,8 @@ class TestMainWindow:
         assert capsys.readouterr().out == (
                 f"called BoxSizer.__init__ with args ({testee.wx.VERTICAL},)\n"
                 f"called vert sizer.Add with args ('gui', 1, {testee.wx.EXPAND})\n"
-                "called Frame.SetAutoLayout with args (True,)\n"
-                "called Frame.SetSizer with args (vert sizer,)\n"
+                "called MainWindow.SetAutoLayout with args (True,)\n"
+                "called MainWindow.SetSizer with args (vert sizer,)\n"
                 f"called vert sizer.Fit with args ({testobj},)\n")
 
     def test_setup_menu(self, monkeypatch, capsys):
@@ -76,7 +76,7 @@ class TestMainWindow:
         testobj.master = types.SimpleNamespace(menudict={})
         testobj.setup_menu()
         assert capsys.readouterr().out == ("called wx.MenuBar\n"
-                                           "called Frame.SetMenuBar with args (A MenuBar,)\n")
+                                           "called MainWindow.SetMenuBar with args (A MenuBar,)\n")
         testobj.master.menudict = {'first': [],
                                    'last': [[], ['xx', '&Xx', 'yyy', 'text', func]]}
         testobj.setup_menu()
@@ -87,10 +87,10 @@ class TestMainWindow:
                 "called Menu.__init__ with args ()\n"
                 "called menu.AppendSeparator with args ()\n"
                 "called menu.Append with args ('xx', '&Xx\\tyyy', 'text')\n"
-                f"called Frame.Connect with args ('xx', {testee.wx.ID_ANY},"
+                f"called MainWindow.Connect with args ('xx', {testee.wx.ID_ANY},"
                 f" {testee.wx.wxEVT_COMMAND_MENU_SELECTED}, {func})\n"
                 "called menubar.Append with args (A Menu, 'last')\n"
-                "called Frame.SetMenuBar with args (A MenuBar,)\n")
+                "called MainWindow.SetMenuBar with args (A MenuBar,)\n")
 
     def test_go(self, monkeypatch, capsys):
         """unittest for MainWindow.go
@@ -116,7 +116,7 @@ class TestMainWindow:
                 inputgetter=types.SimpleNamespace(check_input=mock_check))
         testobj.go()
         assert capsys.readouterr().out == (
-                "called frame.Show with args (True,)\n"
+                "called MainWindow.Show with args (True,)\n"
                 "called AskOpenFileNames.check_input with args ()\n"
                 "called wx.MessageBox with args ('message', 'title') {}\n"
                 "called Comparer.open\n"
@@ -124,7 +124,7 @@ class TestMainWindow:
         testobj.master.inputgetter.check_input = mock_check_2
         testobj.go()
         assert capsys.readouterr().out == (
-                "called frame.Show with args (True,)\n"
+                "called MainWindow.Show with args (True,)\n"
                 "called AskOpenFileNames.check_input with args ()\n"
                 "called Comparer.doit\n"
                 "called app.MainLoop\n")
@@ -138,16 +138,16 @@ class TestMainWindow:
         testobj.master = types.SimpleNamespace(apptitel='App Title')
         testobj.meld_vergelijking_fout('message', '')
         assert capsys.readouterr().out == (
-                "called Frame.GetPosition\n"
+                "called MainWindow.GetPosition\n"
                 "called Point.__init__ with args (1, 2)\n"
-                f"called MessageDialog.__init__ with args ({testobj}, 'message', 'App Title')"
+                f"called MessageDialog.__init__ with args {testobj} ('message', 'App Title')"
                 f" {{'pos': (51, 52), 'style': {testee.wx.OK | testee.wx.ICON_INFORMATION}}}\n"
                 "called MessageDialog.ShowModal\n")
         testobj.meld_vergelijking_fout('message', 'data')
         assert capsys.readouterr().out == (
-                "called Frame.GetPosition\n"
+                "called MainWindow.GetPosition\n"
                 "called Point.__init__ with args (1, 2)\n"
-                f"called MessageDialog.__init__ with args ({testobj}, 'message', 'App Title')"
+                f"called MessageDialog.__init__ with args {testobj} ('message', 'App Title')"
                 f" {{'pos': (51, 52), 'style': {testee.wx.OK | testee.wx.ICON_INFORMATION}}}\n"
                 "called MessageDialog.SetExtendedMessage with args ('data',)\n"
                 "called MessageDialog.ShowModal\n")
@@ -160,10 +160,10 @@ class TestMainWindow:
         testobj.master = types.SimpleNamespace(apptitel='App Title')
         testobj.meld('melding')
         assert capsys.readouterr().out == (
-                f"called MessageDialog.__init__ with args ({testobj}, 'melding', 'App Title',"
+                f"called MessageDialog.__init__ with args {testobj} ('melding', 'App Title',"
                 f" {testee.wx.OK | testee.wx.ICON_INFORMATION}) {{}}\n"
                 "called MessageDialog.ShowModal\n"
-                "called MessageDialog.Destroy\n")
+                "called MessageDialog.Destroy with args ()\n")
 
     def test_refresh(self, monkeypatch, capsys):
         """unittest for MainWindow.refresh
@@ -172,7 +172,7 @@ class TestMainWindow:
             print('called MainWindow.setup_gui')
         testobj = self.setup_testobj(monkeypatch, capsys)
         testobj.win = mockwx.MockFrame()
-        assert capsys.readouterr().out == "called frame.__init__ with args () {}\n"
+        assert capsys.readouterr().out == "called Frame.__init__ with args () {}\n"
         testobj.setup_gui = mock_setup
         testobj.refresh()
         assert capsys.readouterr().out == ("called Frame.Destroy with args ()\n"
@@ -184,7 +184,7 @@ class TestMainWindow:
         monkeypatch.setattr(testee.wx.Frame, 'Close', mockwx.MockFrame.Close)
         testobj = self.setup_testobj(monkeypatch, capsys)
         testobj.exit()
-        assert capsys.readouterr().out == ("called Frame.Close with arg True\n")
+        assert capsys.readouterr().out == ("called MainWindow.Close with arg True\n")
 
 
 def test_show_dialog(monkeypatch, capsys):
@@ -192,7 +192,10 @@ def test_show_dialog(monkeypatch, capsys):
     """
     def mock_show(self):
         print('called Dialog.ShowModal')
-        return not mockwx.wx.ID_OK
+        return mockwx.wx.ID_CANCEL
+    def mock_show_2(self):
+        print('called Dialog.ShowModal')
+        return mockwx.wx.ID_OK
     def mock_get():
         nonlocal counter
         counter += 1
@@ -203,24 +206,25 @@ def test_show_dialog(monkeypatch, capsys):
     master = types.SimpleNamespace(parent=types.SimpleNamespace(apptitel='title'),
                                    gui=mockwx.MockDialog('master'))
     master.gui.get_results = mock_get
-    assert capsys.readouterr().out == ("called frame.__init__ with args () {}\n"
-                                       "called Dialog.__init__ with args () {}\n")
+    assert capsys.readouterr().out == ("called Frame.__init__ with args () {}\n"
+                                       "called Dialog.__init__ with args master () {}\n")
     counter = 0
+    monkeypatch.setattr(mockwx.MockDialog, 'ShowModal', mock_show)
+    assert not testee.show_dialog(master, parent)
+    assert capsys.readouterr().out == ("called Frame.GetPosition\n"
+                                       "called Point.__init__ with args (1, 2)\n"
+                                       "called Dialog.SetPosition with args ((51, 52),)\n"
+                                       "called Dialog.ShowModal\n")
+    monkeypatch.setattr(mockwx.MockDialog, 'ShowModal', mock_show_2)
     assert testee.show_dialog(master, parent)
     assert capsys.readouterr().out == ("called Frame.GetPosition\n"
                                        "called Point.__init__ with args (1, 2)\n"
-                                       "called dialog.SetPosition with args ((51, 52),)\n"
+                                       "called Dialog.SetPosition with args ((51, 52),)\n"
                                        "called Dialog.ShowModal\n"
                                        "called dialog.get_results\n"
                                        "called wx.MessageBox with args ('message', 'title') {}\n"
                                        "called Dialog.ShowModal\n"
                                        "called dialog.get_results\n")
-    monkeypatch.setattr(mockwx.MockDialog, 'ShowModal', mock_show)
-    assert not testee.show_dialog(master, parent)
-    assert capsys.readouterr().out == ("called Frame.GetPosition\n"
-                                       "called Point.__init__ with args (1, 2)\n"
-                                       "called dialog.SetPosition with args ((51, 52),)\n"
-                                       "called Dialog.ShowModal\n")
 
 
 class TestAskOpenFilesGui:
@@ -252,10 +256,11 @@ class TestAskOpenFilesGui:
         master = types.SimpleNamespace(parent=types.SimpleNamespace(gui="gui", apptitel="xxx"))
         testobj = testee.AskOpenFilesGui(master, "size", "title")
         assert capsys.readouterr().out == (
-                "called Dialog.__init__ with args () {'size': 'size', 'title': 'title'}\n"
+                "called AskOpenFilesGui.__init__ with args"
+                " gui () {'size': 'size', 'title': 'title'}\n"
                 "called BoxSizer.__init__ with args (8,)\n"
-                "called dialog.SetSizer with args (vert sizer,)\n"
-                "called dialog.SetAutoLayout with args (True,)\n"
+                "called AskOpenFilesGui.SetSizer with args (vert sizer,)\n"
+                "called AskOpenFilesGui.SetAutoLayout with args (True,)\n"
                 f"called vert sizer.Fit with args ({testobj},)\n")
 
     def test_add_ask_for_filename(self, monkeypatch, capsys):
@@ -285,12 +290,12 @@ class TestAskOpenFilesGui:
                 # f"called StaticText.__init__ with args ({testobj},)"
                 # " {'label': 'label', 'size': (60, -1)}\n"
                 # "called hori sizer.Add with args <item> (0, 2288, 5)\n"
-                f"called FileBrowseButtonWithHistory.__init__ with args ({testobj},)"
+                f"called Browse.__init__ with args ({testobj},)"
                 " {'size': (450, -1), 'labelText': '', 'buttonText': 'browse',"
                 " 'toolTip': 'tooltip path', 'dialogTitle': 'title path',"
                 f" 'changeCallback': {testobj.fbbh2_callback}}}\n"
                 "called FileBrowseButtonWithHistory.SetHistory with arg history\n"
-                "called FileBrowseButtonWithHistory.SetValue with args ('value',) {}\n")
+                "called FileBrowseButton.SetValue with args ('value',) {}\n")
                 # "called hori sizer.Add with args <item> (0, 240, 5)\n"
                 # "called vert sizer.Add with args <item> (0, 240, 5)\n")
         testobj.fbbh_right = None
@@ -304,12 +309,12 @@ class TestAskOpenFilesGui:
                 # f"called StaticText.__init__ with args ({testobj},)"
                 # " {'label': 'label', 'size': (60, -1)}\n"
                 # "called hori sizer.Add with args <item> (0, 2288, 5)\n"
-                f"called FileBrowseButtonWithHistory.__init__ with args ({testobj},)"
+                f"called Browse.__init__ with args ({testobj},)"
                 " {'size': (450, -1), 'labelText': '', 'buttonText': 'browse',"
                 " 'toolTip': 'tooltip linker', 'dialogTitle': 'title linker',"
                 f" 'changeCallback': {testobj.fbbh1_callback}}}\n"
                 "called FileBrowseButtonWithHistory.SetHistory with arg history\n"
-                "called FileBrowseButtonWithHistory.SetValue with args ('value',) {}\n")
+                "called FileBrowseButton.SetValue with args ('value',) {}\n")
                 # "called hori sizer.Add with args <item> (0, 240, 5)\n"
                 # "called vert sizer.Add with args <item> (0, 240, 5)\n")
 
@@ -329,12 +334,12 @@ class TestAskOpenFilesGui:
         assert capsys.readouterr().out == (
                 "called FlexGridSizer.__init__ with args () {'cols': 2, 'vgap': 0, 'hgap': 4}\n"
                 f"called StaticText.__init__ with args ({testobj},) {{'label': 'text1'}}\n"
-                "called FlexGridSizer.Add with args MockStaticText (0, 2288, 5)\n"
-                "called FlexGridSizer.Add with args MockComboBox (0, 240, 5)\n"
+                "called FlexGridSizer.Add with args StaticText (0, 2288, 5)\n"
+                "called FlexGridSizer.Add with args ComboBox (0, 240, 5)\n"
                 f"called StaticText.__init__ with args ({testobj},) {{'label': 'text2'}}\n"
-                "called FlexGridSizer.Add with args MockStaticText (0, 2288, 5)\n"
-                "called FlexGridSizer.Add with args MockButton (0, 240, 5)\n"
-                "called vert sizer.Add with args MockFlexGridSizer (0, 240, 5)\n")
+                "called FlexGridSizer.Add with args StaticText (0, 2288, 5)\n"
+                "called FlexGridSizer.Add with args Button (0, 240, 5)\n"
+                "called vert sizer.Add with args FlexGridSizer (0, 240, 5)\n")
 
     def test_build_typeselector(self, monkeypatch, capsys):
         """unittest for AskOpenFilesGui.build_typeselector
@@ -351,9 +356,9 @@ class TestAskOpenFilesGui:
                 "called BoxSizer.__init__ with args (8,)\n"
                 "called FlexGridSizer.__init__ with args () {'cols': 2, 'vgap': 0, 'hgap': 4}\n"
                 f"called StaticText.__init__ with args ({testobj},) {{'label': 'comparetext'}}\n"
-                "called FlexGridSizer.Add with args MockStaticText ()\n"
-                "called vert sizer.Add with args MockFlexGridSizer (0, 240, 9)\n"
-                "called vert sizer.Add with args MockBoxSizer (0, 240, 5)\n")
+                "called FlexGridSizer.Add with args StaticText ()\n"
+                "called vert sizer.Add with args FlexGridSizer (0, 240, 9)\n"
+                "called vert sizer.Add with args BoxSizer (0, 240, 5)\n")
         result = testobj.build_typeselector('comparetext', {'y': ('yyy',), 'x': ('xxx',)})
         assert len(result) == len(('x', 'y'))
         assert isinstance(result[0][0], testee.wx.RadioButton)
@@ -364,15 +369,15 @@ class TestAskOpenFilesGui:
                 "called BoxSizer.__init__ with args (8,)\n"
                 "called FlexGridSizer.__init__ with args () {'cols': 2, 'vgap': 0, 'hgap': 4}\n"
                 f"called StaticText.__init__ with args ({testobj},) {{'label': 'comparetext'}}\n"
-                "called FlexGridSizer.Add with args MockStaticText ()\n"
+                "called FlexGridSizer.Add with args StaticText ()\n"
                 f"called RadioButton.__init__ with args ({testobj},) {{'label': 'xxx'}}\n"
-                "called FlexGridSizer.Add with args MockRadioButton ()\n"
+                "called FlexGridSizer.Add with args RadioButton ()\n"
                 f"called StaticText.__init__ with args ({testobj},) {{'label': ''}}\n"
-                "called FlexGridSizer.Add with args MockStaticText ()\n"
+                "called FlexGridSizer.Add with args StaticText ()\n"
                 f"called RadioButton.__init__ with args ({testobj},) {{'label': 'yyy'}}\n"
-                "called FlexGridSizer.Add with args MockRadioButton ()\n"
-                "called vert sizer.Add with args MockFlexGridSizer (0, 240, 9)\n"
-                "called vert sizer.Add with args MockBoxSizer (0, 240, 5)\n")
+                "called FlexGridSizer.Add with args RadioButton ()\n"
+                "called vert sizer.Add with args FlexGridSizer (0, 240, 9)\n"
+                "called vert sizer.Add with args BoxSizer (0, 240, 5)\n")
 
     def test_update_typeselector(self, monkeypatch, capsys):
         """unittest for AskOpenFilesGui.update_typeselector
@@ -411,21 +416,21 @@ class TestAskOpenFilesGui:
             f"called BoxSizer.__init__ with args ({testee.wx.HORIZONTAL},)\n"
             f"called StaticText.__init__ with args ({testobj},) {{'size': (155, -1)}}\n"
             "called hori sizer.Add with args"
-            f" MockStaticText (0, {testee.wx.ALIGN_CENTRE | testee.wx.ALL}, 5)\n"
+            f" StaticText (0, {testee.wx.ALIGN_CENTRE | testee.wx.ALL}, 5)\n"
             f"called Button.__init__ with args ({testobj},) {{'label': 'o'}}\n"
             "called Button.GetId\n"
-            "called dialog.SetAffirmativeId with args ('id',)\n"
+            "called AskOpenFilesGui.SetAffirmativeId with args ('id',)\n"
             "called Button.SetHelpText with arg 'k'\n"
             "called hori sizer.Add with args"
-            f" MockButton (0, {testee.wx.ALIGN_CENTRE | testee.wx.ALL}, 5)\n"
+            f" Button (0, {testee.wx.ALIGN_CENTRE | testee.wx.ALL}, 5)\n"
             f"called Button.__init__ with args ({testobj}, 403, 'c') {{}}\n"
             "called Button.GetId\n"
-            "called dialog.SetEscapeId with args ('id',)\n"
+            "called AskOpenFilesGui.SetEscapeId with args ('id',)\n"
             "called Button.SetHelpText with arg 'a'\n"
             "called hori sizer.Add with args"
-            f" MockButton (0, {testee.wx.ALIGN_CENTRE | testee.wx.ALL}, 5)\n"
+            f" Button (0, {testee.wx.ALIGN_CENTRE | testee.wx.ALL}, 5)\n"
             "called vert sizer.Add with args"
-            f" MockBoxSizer (0, {testee.wx.EXPAND | testee.wx.ALL}, 5)\n")
+            f" BoxSizer (0, {testee.wx.EXPAND | testee.wx.ALL}, 5)\n")
 
     def test_get_results(self, monkeypatch, capsys):
         """unittest for AskOpenFilesGui.get_results
@@ -469,7 +474,7 @@ class TestAskOpenFilesGui:
         assert capsys.readouterr().out == "called event.GetString\n"
         testobj.fbbh_left = mockwx.MockBrowse()
         assert capsys.readouterr().out == (
-                "called FileBrowseButtonWithHistory.__init__ with args () {}\n")
+                "called Browse.__init__ with args () {}\n")
         testobj.fbbh1_callback(evt)
         assert testobj.paths['left'] == 'qqq'
         assert capsys.readouterr().out == (
@@ -478,7 +483,7 @@ class TestAskOpenFilesGui:
                 "called FileBrowseButtonWithHistory.SetHistory with arg ['qqq']\n"
                 "called FileBrowseButtonWithHistory.GetHistoryControl\n"
                 "called ComboBox.__init__ with args () {}\n"
-                "called combobox.SetStringSelection with args ('qqq',)\n")
+                "called ComboBox.SetStringSelection with args ('qqq',)\n")
         testobj.paths['left'] = ''
         testobj.fbbh1_callback(evt)
         assert testobj.paths['left'] == 'qqq'
@@ -497,7 +502,7 @@ class TestAskOpenFilesGui:
         assert capsys.readouterr().out == "called event.GetString\n"
         testobj.fbbh_right = mockwx.MockBrowse()
         assert capsys.readouterr().out == (
-                "called FileBrowseButtonWithHistory.__init__ with args () {}\n")
+                "called Browse.__init__ with args () {}\n")
         testobj.fbbh2_callback(evt)
         assert testobj.paths['right'] == 'qqq'
         assert capsys.readouterr().out == (
@@ -506,7 +511,7 @@ class TestAskOpenFilesGui:
                 "called FileBrowseButtonWithHistory.SetHistory with arg ['qqq']\n"
                 "called FileBrowseButtonWithHistory.GetHistoryControl\n"
                 "called ComboBox.__init__ with args () {}\n"
-                "called combobox.SetStringSelection with args ('qqq',)\n")
+                "called ComboBox.SetStringSelection with args ('qqq',)\n")
         testobj.paths['right'] = ''
         testobj.fbbh2_callback(evt)
         assert testobj.paths['right'] == 'qqq'
@@ -564,10 +569,10 @@ class TestShowComparisonGui:
                 "called colour.__init__ with args (wx.Colour(-1, -1, -1, 255),)\n"
                 "called colour.__init__ with args (wx.Colour(-1, -1, -1, 255),)\n"
                 "called colour.__init__ with args (wx.Colour(-1, -1, -1, 255),)\n"
-                "called Panel.SetAutoLayout with args (True,)\n"
-                "called Panel.SetSizer with args (vert sizer,)\n"
+                "called ShowComparisonGui.SetAutoLayout with args (True,)\n"
+                "called ShowComparisonGui.SetSizer with args (vert sizer,)\n"
                 f"called vert sizer.Fit with args ({testobj},)\n"
-                f"called vert sizer.Add with args MockTree (1, {testee.wx.EXPAND})\n")
+                f"called vert sizer.Add with args Tree (1, {testee.wx.EXPAND})\n")
 
     def test_setup_nodata_columns(self, monkeypatch, capsys):
         """unittest for ShowComparisonGui.setup_nodata_columns
@@ -590,7 +595,7 @@ class TestShowComparisonGui:
         testobj = self.setup_testobj(monkeypatch, capsys)
         testobj.show_tree()
         assert capsys.readouterr().out == (
-                "called Panel.Show with args (True,)\n")
+                "called ShowComparisonGui.Show with args (True,)\n")
 
     def test_refresh_tree(self, monkeypatch, capsys):
         """unittest for ShowComparisonGui.refresh_tree

@@ -50,9 +50,9 @@ class TestMainWindow:
         assert capsys.readouterr().out == ('called Application.__init__\n'
                                            "called MainWindow.__init__ with args (None,)\n"
                                            "called MainWindow.resize with args (1024, 600)\n"
-                                           "called MainWindow.setWindowTitle with arg `Comparer`\n"
+                                           "called MainWindow.setWindowTitle with arg 'Comparer'\n"
                                            "called Icon.__init__ with arg `inicomp.png`\n"
-                                           "called MainWindow.setWindowIcon\n"
+                                           "called MainWindow.setWindowIcon with arg Icon\n"
                                            "called MainWindow.setup_menu\n")
 
     def test_setup_menu(self, monkeypatch, capsys):
@@ -116,7 +116,7 @@ class TestMainWindow:
         with pytest.raises(SystemExit):
             testobj.go()  # 'left', 'right', 'method')
         assert capsys.readouterr().out == (
-                "called MainWidget.setCentralWidget with arg `str`\n"
+                "called MainWindow.setCentralWidget with arg ShowCompGui\n"
                 "called MainWindow.show\n"
                 "called AskOpenFiles.check_input\n"
                 f"called MessageBox.critical with args `{testobj}` `xxx` `msg`\n"
@@ -126,7 +126,7 @@ class TestMainWindow:
         with pytest.raises(SystemExit):
             testobj.go()  # 'left', 'right', 'method')
         assert capsys.readouterr().out == (
-                "called MainWidget.setCentralWidget with arg `str`\n"
+                "called MainWindow.setCentralWidget with arg ShowCompGui\n"
                 "called MainWindow.show\n"
                 "called AskOpenFiles.check_input\n"
                 "called Comparer.doit\n"
@@ -141,13 +141,13 @@ class TestMainWindow:
         testobj.meld_vergelijking_fout('A message', '')
         assert capsys.readouterr().out == (
                 f"called MessageBox.__init__ with args ({testobj},) {{}}\n"
-                "called MessageBox.setWindowTitle with arg `Comparer`\n"
+                "called MessageBox.setWindowTitle with arg 'Comparer'\n"
                 "called MessageBox.setText with arg `A message`\n"
                 "called MessageBox.exec\n")
         testobj.meld_vergelijking_fout('A message', ['with', 'text'])
         assert capsys.readouterr().out == (
                 f"called MessageBox.__init__ with args ({testobj},) {{}}\n"
-                "called MessageBox.setWindowTitle with arg `Comparer`\n"
+                "called MessageBox.setWindowTitle with arg 'Comparer'\n"
                 "called MessageBox.setText with arg `A message`\n"
                 "called MessageBox.setTextFormat with arg `TextFormat.MarkdownText`\n"
                 "called MessageBox.setInformativeText with arg ````\nwithtext```\n`\n"
@@ -263,10 +263,11 @@ class TestAskOpenFilesGui:
         monkeypatch.setattr(testee.qtw, 'QVBoxLayout', mockqtw.MockVBoxLayout)
         testmaster = types.SimpleNamespace(parent=types.SimpleNamespace(gui='mastergui'))
         testee.AskOpenFilesGui(testmaster, 'size', 'title')
-        assert capsys.readouterr().out == ("called Dialog.__init__ with args mastergui () {}\n"
-                                           "called Dialog.setWindowTitle with args ('title',)\n"
-                                           "called VBox.__init__\n"
-                                           "called Dialog.setLayout with arg MockVBoxLayout\n")
+        assert capsys.readouterr().out == (
+                "called AskOpenFilesGui.__init__ with args mastergui () {}\n"
+                "called AskOpenFilesGui.setWindowTitle with arg 'title'\n"
+                "called VBox.__init__\n"
+                "called AskOpenFilesGui.setLayout with arg VBox\n")
 
     def test_add_ask_for_filename(self, monkeypatch, capsys):
         """unittest for AskOpenFilesGui.add_ask_for_filename
@@ -285,8 +286,8 @@ class TestAskOpenFilesGui:
                 "called HBox.__init__\n"
                 f"called FileBrowseButton with args ({testobj},)"
                 " {'caption': 'label', 'button': 'browse', 'text': 'value', 'items': 'history'}\n"
-                "called HBox.addWidget with arg result\n"
-                "called VBox.addLayout with arg MockHBoxLayout\n")
+                "called HBox.addWidget with args result () {}\n"
+                "called VBox.addLayout with args HBox ()\n")
 
     def test_create_fileselector_grid(self, monkeypatch, capsys):
         """unittest for text_create_fileselector_grid
@@ -304,12 +305,12 @@ class TestAskOpenFilesGui:
         assert capsys.readouterr().out == (
             "called Grid.__init__\n"
             "called Label.__init__ with args ('text1',)\n"
-            "called Grid.addWidget with arg MockLabel at (0, 0)\n"
-            "called Grid.addWidget with arg MockComboBox at (0, 1)\n"
+            "called Grid.addWidget with args Label (0, 0) {}\n"
+            "called Grid.addWidget with args ComboBox (0, 1) {}\n"
             "called Label.__init__ with args ('text2',)\n"
-            "called Grid.addWidget with arg MockLabel at (1, 0)\n"
-            "called Grid.addWidget with arg MockPushButton at (1, 1)\n"
-            "called VBox.addLayout with arg MockGridLayout\n")
+            "called Grid.addWidget with args Label (1, 0) {}\n"
+            "called Grid.addWidget with args PushButton (1, 1) {}\n"
+            "called VBox.addLayout with args Grid ()\n")
 
     def test_build_typeselector(self, monkeypatch, capsys):
         """unittest for AskOpenFilesGui.build_typeselector
@@ -331,17 +332,17 @@ class TestAskOpenFilesGui:
         assert result[1][1] == 'y'
         assert capsys.readouterr().out == (
             "called HBox.__init__\n"
-            "called HBox.addSpacing\n"
+            "called HBox.addSpacing with args (10,)\n"
             "called Grid.__init__\n"
             "called Label.__init__ with args ('comparetext',)\n"
-            "called Grid.addWidget with arg MockLabel at (0, 0)\n"
+            "called Grid.addWidget with args Label (0, 0) {}\n"
             f"called RadioButton.__init__ with args ('xxx', {testobj}) {{}}\n"
-            "called Grid.addWidget with arg MockRadioButton at (0, 1)\n"
+            "called Grid.addWidget with args RadioButton (0, 1) {}\n"
             f"called RadioButton.__init__ with args ('yyy', {testobj}) {{}}\n"
-            "called Grid.addWidget with arg MockRadioButton at (1, 1)\n"
-            "called HBox.addLayout with arg MockGridLayout\n"
-            "called HBox.addStretch\n"
-            "called VBox.addLayout with arg MockHBoxLayout\n")
+            "called Grid.addWidget with args RadioButton (1, 1) {}\n"
+            "called HBox.addLayout with args Grid ()\n"
+            "called HBox.addStretch with args ()\n"
+            "called VBox.addLayout with args HBox ()\n")
 
     def test_add_buttons(self, monkeypatch, capsys):
         """unittest for AskOpenFilesGui.add_buttons
@@ -353,16 +354,16 @@ class TestAskOpenFilesGui:
         assert capsys.readouterr().out == "called VBox.__init__\n"
         testobj.add_buttons('oktext', 'canceltext')
         assert capsys.readouterr().out == (
-            "called ButtonBox.__init__ with args ()\n"
+            "called ButtonBox.__init__ with args () {}\n"
             "called ButtonBox.addButton with args (1,)\n"
             "called ButtonBox.addButton with args (2,)\n"
             f"called Signal.connect with args ({testobj.accept},)\n"
             f"called Signal.connect with args ({testobj.reject},)\n"
             "called HBox.__init__\n"
-            "called HBox.addStretch\n"
-            "called HBox.addWidget with arg MockButtonBox\n"
-            "called HBox.addStretch\n"
-            "called VBox.addLayout with arg MockHBoxLayout\n")
+            "called HBox.addStretch with args ()\n"
+            "called HBox.addWidget with args ButtonBox () {}\n"
+            "called HBox.addStretch with args ()\n"
+            "called VBox.addLayout with args HBox ()\n")
 
     def test_update_typeselector(self, monkeypatch, capsys):
         """unittest for AskOpenFilesGui.upate_typeselector
@@ -371,9 +372,9 @@ class TestAskOpenFilesGui:
         check1 = mockqtw.MockCheckBox()
         check2 = mockqtw.MockCheckBox()
         check3 = mockqtw.MockCheckBox()
-        assert capsys.readouterr().out == ("called CheckBox.__init__\n"
-                                           "called CheckBox.__init__\n"
-                                           "called CheckBox.__init__\n")
+        assert capsys.readouterr().out == ("called CheckBox.__init__ with args () {}\n"
+                                           "called CheckBox.__init__ with args () {}\n"
+                                           "called CheckBox.__init__ with args () {}\n")
         testobj.master = types.SimpleNamespace(parent=types.SimpleNamespace(comparetype='type2'),
                                                options=((check1, 'type1'), (check2, 'type2'),
                                                         (check3, 'type3')))
@@ -405,7 +406,7 @@ class TestAskOpenFilesGui:
         testobj.accept()
         assert capsys.readouterr().out == (
                 "called Comparer.check_input with args ()\n"
-                "called Dialog.accept\n")
+                "called AskOpenFilesGui.accept\n")
 
     def test_get_fbb_result(self, monkeypatch, capsys):
         """unittest for AskOpenFilesGui.get_fbb_result
@@ -425,7 +426,7 @@ class TestAskOpenFilesGui:
         rb = mockqtw.MockRadioButton()
         rb.setChecked(True)
         assert capsys.readouterr().out == ("called RadioButton.__init__ with args () {}\n"
-                                           "called RadioButton.setChecked with arg `True`\n")
+                                           "called RadioButton.setChecked with arg True\n")
         assert testobj.get_radiobox_value(rb)
         assert capsys.readouterr().out == "called RadioButton.isChecked\n"
 
@@ -723,8 +724,8 @@ class TestFileBrowseButton:
         monkeypatch.setattr(testee.qtw, 'QPushButton', mockqtw.MockPushButton)
         testobj = testee.FileBrowseButton('parent')
         assert capsys.readouterr().out == (
-            "called Frame.__init__\n"
-            "called Frame.setFrameStyle with arg `34`\n"
+            "called FileBrowseButton.__init__ with args ('parent',) {}\n"
+            "called FileBrowseButton.setFrameStyle with arg `34`\n"
             "called VBox.__init__\n"
             "called HBox.__init__\n"
             "called ComboBox.__init__\n"
@@ -732,18 +733,18 @@ class TestFileBrowseButton:
             "called ComboBox.setMaximumWidth with arg `300`\n"
             "called ComboBox.addItems with arg []\n"
             "called ComboBox.setEditText with arg ``\n"
-            "called HBox.addWidget with arg MockComboBox\n"
-            f"called PushButton.__init__ with args ('', {testobj}) {{'clicked': {testobj.browse}}}\n"
+            "called HBox.addWidget with args ComboBox () {}\n"
+            "called PushButton.__init__ with args"
+            f" ('', {testobj}) {{'clicked': {testobj.browse}}}\n"
             "called PushButton.setMaximumWidth with arg `68`\n"
-            "called HBox.addWidget with arg MockPushButton\n"
-            "called VBox.addLayout with arg MockHBoxLayout\n"
-            "called Frame.setLayout with arg MockVBoxLayout"
-            "\n")
+            "called HBox.addWidget with args PushButton () {}\n"
+            "called VBox.addLayout with args HBox ()\n"
+            "called FileBrowseButton.setLayout with arg VBox\n")
         testobj = testee.FileBrowseButton('parent', caption="xxx", button="yyy", text="zzz",
                                           items=['a', 'b'])
         assert capsys.readouterr().out == (
-            "called Frame.__init__\n"
-            "called Frame.setFrameStyle with arg `34`\n"
+            "called FileBrowseButton.__init__ with args ('parent',) {}\n"
+            "called FileBrowseButton.setFrameStyle with arg `34`\n"
             "called VBox.__init__\n"
             "called HBox.__init__\n"
             "called ComboBox.__init__\n"
@@ -751,14 +752,13 @@ class TestFileBrowseButton:
             "called ComboBox.setMaximumWidth with arg `300`\n"
             "called ComboBox.addItems with arg ['a', 'b']\n"
             "called ComboBox.setEditText with arg `zzz`\n"
-            "called HBox.addWidget with arg MockComboBox\n"
-            f"called PushButton.__init__ with args ('yyy', {testobj})"
-            f" {{'clicked': {testobj.browse}}}\n"
+            "called HBox.addWidget with args ComboBox () {}\n"
+            "called PushButton.__init__ with args"
+            f" ('yyy', {testobj}) {{'clicked': {testobj.browse}}}\n"
             "called PushButton.setMaximumWidth with arg `68`\n"
-            "called HBox.addWidget with arg MockPushButton\n"
-            "called VBox.addLayout with arg MockHBoxLayout\n"
-            "called Frame.setLayout with arg MockVBoxLayout"
-            "\n")
+            "called HBox.addWidget with args PushButton () {}\n"
+            "called VBox.addLayout with args HBox ()\n"
+            "called FileBrowseButton.setLayout with arg VBox\n")
 
     def test_browse(self, monkeypatch, capsys):
         """unittest for FileBrowseButton.browse
