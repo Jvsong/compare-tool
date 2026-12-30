@@ -319,7 +319,7 @@ def test_refresh_inicompare(capsys):
                             (('SectionE', 'OptionY'), 'Value', 'Value')]
     testee.refresh_inicompare(comparer)
     assert capsys.readouterr().out == textwrap.dedent("""\
-        called ComparerGui.init_tree with args ('Section/Option')
+        called ComparerGui.init_tree with args ('Section/Option',)
         called ComparerGui.build_header with arg SectionA
         called ComparerGui.build_child with args ("header for 'SectionA'", 'OptionX')
         called ComparerGui.set_node_text with args ("child for 'OptionX'", 1, 'ValueL1')

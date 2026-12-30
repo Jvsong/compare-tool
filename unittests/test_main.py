@@ -1,5 +1,6 @@
 """unittests for ./src/main.py
 """
+import pathlib
 import types
 import pytest
 from src import main as testee
@@ -367,6 +368,7 @@ class TestComparer:
         monkeypatch.setattr(testee.Comparer, 'doit', mock_doit)
         monkeypatch.setattr(testee.Comparer, 'about', mock_about)
         monkeypatch.setattr(testee.Comparer, 'open', mock_open)
+        ini_path = pathlib.Path(__file__).resolve().parents[1] / 'actif.ini'
         testobj = testee.Comparer([], '')
         assert testobj.apptitel == "Albert's Compare Tool voor Ini Files"
         assert list(testobj.menudict.keys()) == ["&File", "&Help"]
@@ -393,7 +395,7 @@ class TestComparer:
               f"called ShowComparison.__init__() with args ({testobj},)\n"
               "called get_input_paths() with args ([],)\n"
               # "called Comparer.auto_determine_comparetype() with args ('left', 'right')\n"
-              "called IniFile.__init__() with arg /home/albert/projects/compare-tool/actif.ini\n"
+              f"called IniFile.__init__() with arg {ini_path}\n"
               "called IniFile.read()\n"
               f"called AskOpenFiles.__init__() with args ({testobj},)\n"
               # "called AskOpenFiles.check_input() with args ('left', 'right', None)\n"
@@ -409,7 +411,7 @@ class TestComparer:
               f"called MainWindow.__init__() with args ({testobj},)\n"
               f"called ShowComparison.__init__() with args ({testobj},)\n"
               "called get_input_paths() with args (['Left', 'Right'],)\n"
-              "called IniFile.__init__() with arg /home/albert/projects/compare-tool/actif.ini\n"
+              f"called IniFile.__init__() with arg {ini_path}\n"
               "called IniFile.read()\n"
               f"called AskOpenFiles.__init__() with args ({testobj},)\n"
               # "called AskOpenFiles.check_input() with args ('left', 'right', 'ini')\n"
@@ -422,7 +424,7 @@ class TestComparer:
               f"called MainWindow.__init__() with args ({testobj},)\n"
               f"called ShowComparison.__init__() with args ({testobj},)\n"
               "called get_input_paths() with args (['Left', 'Right'],)\n"
-              "called IniFile.__init__() with arg /home/albert/projects/compare-tool/actif.ini\n"
+              f"called IniFile.__init__() with arg {ini_path}\n"
               "called IniFile.read()\n"
               f"called AskOpenFiles.__init__() with args ({testobj},)\n"
               # "called MainWindow.meld_input_fout() with arg melding\n"
@@ -434,7 +436,7 @@ class TestComparer:
               f"called MainWindow.__init__() with args ({testobj},)\n"
               f"called ShowComparison.__init__() with args ({testobj},)\n"
               # "called Comparer.auto_determine_comparetype() with args ('', '')\n"
-              "called IniFile.__init__() with arg /home/albert/projects/compare-tool/actif.ini\n"
+              f"called IniFile.__init__() with arg {ini_path}\n"
               "called IniFile.read()\n"
               f"called AskOpenFiles.__init__() with args ({testobj},)\n"
               "called Comparer.about()\n"
@@ -448,7 +450,7 @@ class TestComparer:
               f"called MainWindow.__init__() with args ({testobj},)\n"
               f"called ShowComparison.__init__() with args ({testobj},)\n"
               # "called Comparer.auto_determine_comparetype() with args ('', '')\n"
-              "called IniFile.__init__() with arg /home/albert/projects/compare-tool/actif.ini\n"
+              f"called IniFile.__init__() with arg {ini_path}\n"
               "called IniFile.read()\n"
               f"called AskOpenFiles.__init__() with args ({testobj},)\n"
               "called Comparer.about()\n"
