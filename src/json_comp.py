@@ -6,6 +6,7 @@ output naar hoofdprogramma: list van 3-tuples
 3e waarde: entry in rechterfile
 """
 import json
+from .json_sort import item_key
 
 
 def compare_jsondata(oldfile, newfile):
@@ -105,6 +106,8 @@ def readjson(filename):
     """
     with open(filename) as jsonfile:
         data = json.load(jsonfile)
+    if isinstance(data, list):
+        return read_list(data)
     return read_dict(data)
 
 
@@ -126,7 +129,7 @@ def read_dict(data):
 def read_list(data):
     "provcess a list substructure"
     result = []
-    for ix, dataitem in enumerate(sorted(data)):
+    for ix, dataitem in enumerate(sorted(data, key=item_key)):
         if isinstance(dataitem, dict):
             for item in read_dict(dataitem):
                 result.append([f'listitem{ix:03}', *item])
